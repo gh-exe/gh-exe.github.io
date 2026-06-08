@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ghassane Ibnettehamy — Solar Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#03030d;
+  --surface:rgba(255,255,255,0.03);
+  --border:rgba(255,255,255,0.07);
+  --border-hover:rgba(255,255,255,0.18);
+  --text:#eeeef8;
+  --muted:#6b6b8a;
+  --dim:#2a2a40;
+  --gold:#ffb347;
+  --gold2:#ff7f40;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;overflow-x:hidden;cursor:none}
+
+/* ── CURSOR ── */
+#cur{width:10px;height:10px;background:#fff;border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;mix-blend-mode:difference}
+#cur-ring{width:32px;height:32px;border:1px solid rgba(255,255,255,0.35);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transition:width .2s,height .2s,border-color .2s}
+#cur-ring.big{width:56px;height:56px;border-color:rgba(255,179,71,0.5)}
+
+/* ── STARFIELD ── */
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ── HEADER ── */
+header{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.25rem 3.5rem;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(to bottom,rgba(3,3,13,0.95) 60%,transparent)}
+.logo{font-family:'Orbitron',monospace;font-size:.75rem;letter-spacing:.25em;color:var(--gold);text-decoration:none;opacity:.9}
+nav{display:flex;gap:2.5rem;align-items:center}
+nav a{font-size:.7rem;letter-spacing:.18em;color:var(--muted);text-decoration:none;text-transform:uppercase;transition:color .2s}
+nav a:hover{color:var(--text)}
+
+/* ── SOLAR HERO ── */
+#solar{position:relative;width:100%;height:100vh;display:flex;align-items:center;justify-content:center;z-index:1;overflow:hidden}
+
+.hero-title-block{position:absolute;top:50%;left:50%;transform:translate(-50%,-260px);text-align:center;z-index:15;pointer-events:none}
+.hero-eyebrow{font-family:'Orbitron',monospace;font-size:.6rem;letter-spacing:.35em;color:var(--gold);margin-bottom:.8rem;opacity:.75}
+.hero-name{font-family:'Orbitron',monospace;font-size:clamp(1.6rem,3.5vw,2.8rem);font-weight:900;letter-spacing:.04em;line-height:1;background:linear-gradient(135deg,#ffffff 0%,#ffd580 45%,var(--gold2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-role{margin-top:.7rem;font-size:.9rem;color:var(--muted);font-weight:300;letter-spacing:.08em}
+.hero-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);font-family:'Orbitron',monospace;font-size:.55rem;letter-spacing:.25em;color:var(--muted);animation:blink 2.5s ease-in-out infinite;z-index:15}
+@keyframes blink{0%,100%{opacity:.2}50%{opacity:.7}}
+
+/* SUN */
+.sun{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 33% 33%,#fff9e8,#ffcc55 35%,#ff8800 65%,#cc3300);box-shadow:0 0 35px 8px rgba(255,155,30,.65),0 0 90px 25px rgba(255,80,0,.3),0 0 180px 55px rgba(255,50,0,.15);z-index:10;cursor:pointer}
+.sun-name{position:absolute;left:50%;top:50%;transform:translate(-50%,48px);font-family:'Orbitron',monospace;font-size:.55rem;letter-spacing:.18em;color:rgba(255,200,90,.8);white-space:nowrap;pointer-events:none}
+
+/* ORBITS */
+.orbit-ring{position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none;border:1px solid rgba(255,255,255,0.055);transform:translate(-50%,-50%)}
+/* Each orbit slightly tilted for 3D feel */
+.orbit-ring:nth-child(1){transform:translate(-50%,-50%) rotateX(72deg) rotateZ(8deg)}
+.orbit-ring:nth-child(2){transform:translate(-50%,-50%) rotateX(72deg) rotateZ(12deg)}
+.orbit-ring:nth-child(3){transform:translate(-50%,-50%) rotateX(72deg) rotateZ(5deg)}
+
+/* PLANET */
+.planet-pivot{position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0}
+.planet-dot{position:absolute;border-radius:50%;cursor:pointer;transform:translate(-50%,-50%);transition:transform .2s,box-shadow .2s;z-index:20}
+.planet-dot:hover{transform:translate(-50%,-50%) scale(1.4)}
+.planet-dot .plabel{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-family:'Orbitron',monospace;font-size:.55rem;letter-spacing:.1em;color:rgba(255,255,255,.55);pointer-events:none;margin-top:5px}
+
+/* ── SECTION SHARED ── */
+.section{position:relative;z-index:2;max-width:1020px;margin:0 auto;padding:7rem 3rem}
+.s-tag{font-family:'Orbitron',monospace;font-size:.58rem;letter-spacing:.3em;color:var(--gold);opacity:.7;margin-bottom:.9rem}
+.s-title{font-family:'Orbitron',monospace;font-size:clamp(1.1rem,2.2vw,1.6rem);font-weight:700;letter-spacing:.04em;background:linear-gradient(90deg,#fff 20%,#aaa 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.5rem}
+.s-sub{font-size:.88rem;color:var(--muted);font-weight:300;margin-bottom:3rem;letter-spacing:.04em}
+
+/* ── PROJECTS SECTION ── */
+.projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+.proj-card{background:var(--surface);border:1px solid var(--border);padding:2rem 1.75rem;border-radius:3px;position:relative;overflow:hidden;transition:border-color .25s,transform .25s;cursor:default}
+.proj-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 0%,var(--card-accent-glow,transparent) 0%,transparent 65%);opacity:0;transition:opacity .35s}
+.proj-card:hover{border-color:var(--border-hover);transform:translateY(-5px)}
+.proj-card:hover::before{opacity:1}
+.proj-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem}
+.proj-num{font-family:'Orbitron',monospace;font-size:.55rem;letter-spacing:.2em;color:var(--muted)}
+.proj-planet-badge{width:30px;height:30px;border-radius:50%;flex-shrink:0;box-shadow:0 0 14px 3px var(--badge-glow,transparent)}
+.proj-type{font-family:'Orbitron',monospace;font-size:.55rem;letter-spacing:.15em;color:var(--badge-color,#aaa);margin-bottom:.5rem;opacity:.8}
+.proj-title{font-size:1rem;font-weight:600;letter-spacing:.01em;margin-bottom:.75rem;line-height:1.25}
+.proj-desc{font-size:.82rem;color:rgba(200,200,220,.65);line-height:1.75;font-weight:300;margin-bottom:1.25rem}
+.proj-tags{display:flex;flex-wrap:wrap;gap:.35rem}
+.proj-tag{font-size:.65rem;padding:.2rem .55rem;border:1px solid var(--border);color:rgba(200,200,220,.6);border-radius:2px}
+.proj-tag.hl{border-color:var(--badge-border,var(--border));color:var(--badge-color,#aaa);background:var(--badge-bg,transparent)}
+
+/* ── LEADERSHIP SECTION ── */
+#leadership{background:linear-gradient(180deg,transparent,rgba(255,140,40,.03) 40%,transparent)}
+.lead-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:3rem;align-items:start}
+.lead-badge-col{display:flex;flex-direction:column;align-items:center;gap:1.5rem;padding:2.5rem 2rem;border:1px solid rgba(255,160,60,.15);background:rgba(255,140,40,.03);border-radius:3px;text-align:center}
+.lead-crest{width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(255,220,120,.3),rgba(255,140,40,.15));border:2px solid rgba(255,160,60,.35);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:900;color:var(--gold);letter-spacing:.05em}
+.lead-role{font-family:'Orbitron',monospace;font-size:.65rem;letter-spacing:.2em;color:var(--gold);margin-bottom:.3rem}
+.lead-org{font-size:1.1rem;font-weight:600}
+.lead-period{font-size:.75rem;color:var(--muted);margin-top:.3rem;letter-spacing:.06em}
+.lead-timeline{display:flex;flex-direction:column;gap:0}
+.tl-item{display:grid;grid-template-columns:80px 1fr;gap:1.5rem;padding:1.5rem 0;border-bottom:1px solid var(--border);align-items:start}
+.tl-item:last-child{border-bottom:none}
+.tl-date{font-family:'Orbitron',monospace;font-size:.6rem;letter-spacing:.1em;color:var(--muted);padding-top:.15rem;line-height:1.6}
+.tl-content-title{font-size:.95rem;font-weight:500;margin-bottom:.35rem}
+.tl-content-desc{font-size:.8rem;color:rgba(180,180,200,.65);line-height:1.7;font-weight:300}
+.tl-dot-row{display:flex;gap:.5rem;margin-top:.6rem;flex-wrap:wrap}
+.tl-chip{font-size:.65rem;padding:.15rem .5rem;border:1px solid rgba(255,160,60,.25);color:rgba(255,180,80,.7);border-radius:2px}
+
+/* ── ABOUT / EDUCATION SECTION ── */
+.edu-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem}
+.edu-card{background:var(--surface);border:1px solid var(--border);padding:1.75rem;border-radius:3px;transition:border-color .2s}
+.edu-card:hover{border-color:var(--border-hover)}
+.edu-card-top{display:flex;align-items:center;gap:1rem;margin-bottom:1rem}
+.edu-icon{width:42px;height:42px;border-radius:2px;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:.9rem;font-weight:900;flex-shrink:0}
+.edu-school{font-family:'Orbitron',monospace;font-size:.55rem;letter-spacing:.12em;color:var(--muted);margin-bottom:.25rem}
+.edu-degree{font-size:.95rem;font-weight:500;line-height:1.3}
+.edu-period{font-family:'Orbitron',monospace;font-size:.58rem;color:var(--muted);letter-spacing:.1em;margin-top:.5rem}
+.edu-detail{font-size:.8rem;color:rgba(180,180,200,.6);line-height:1.7;margin-top:.75rem;font-weight:300}
+
+.langs-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem}
+.lang-card{border:1px solid var(--border);padding:1.25rem 1rem;text-align:center;background:var(--surface)}
+.lang-name{font-family:'Orbitron',monospace;font-size:.7rem;letter-spacing:.12em;margin-bottom:.3rem}
+.lang-lvl{font-size:.7rem;color:var(--muted)}
+.lang-bar{height:2px;background:var(--dim);margin-top:.75rem;border-radius:1px;overflow:hidden}
+.lang-fill{height:100%;transition:width 1.4s cubic-bezier(.16,1,.3,1)}
+
+/* ── SKILLS SECTION ── */
+.skills-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.sk-card{border:1px solid var(--border);background:var(--surface);padding:1.25rem 1rem;transition:border-color .2s,transform .2s}
+.sk-card:hover{border-color:var(--border-hover);transform:translateY(-3px)}
+.sk-cat{font-family:'Orbitron',monospace;font-size:.55rem;letter-spacing:.15em;color:var(--muted);margin-bottom:.75rem}
+.sk-chips{display:flex;flex-wrap:wrap;gap:.3rem}
+.sk-chip{font-size:.7rem;padding:.2rem .5rem;background:rgba(255,255,255,.04);color:rgba(200,200,220,.7)}
+
+/* ── CONTACT ── */
+#contact{text-align:center}
+.contact-big{font-family:'Orbitron',monospace;font-size:clamp(1.4rem,3.5vw,2.6rem);font-weight:900;letter-spacing:.04em;background:linear-gradient(135deg,#fff,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:1.25rem 0 .75rem}
+.contact-sub{font-size:.85rem;color:var(--muted);font-weight:300;letter-spacing:.06em}
+.clinks{display:flex;justify-content:center;gap:1rem;margin-top:2.25rem;flex-wrap:wrap}
+.clink{font-family:'Orbitron',monospace;font-size:.62rem;letter-spacing:.15em;color:var(--muted);text-decoration:none;padding:.65rem 1.75rem;border:1px solid var(--border);transition:all .2s}
+.clink:hover{color:var(--text);border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.04)}
+.clink.primary{border-color:rgba(255,179,71,.4);color:var(--gold)}
+.clink.primary:hover{background:rgba(255,179,71,.08);border-color:rgba(255,179,71,.7)}
+
+/* ── DIVIDER ── */
+.divider{width:1px;height:70px;background:linear-gradient(to bottom,transparent,rgba(255,255,255,.15),transparent);margin:0 auto}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);backdrop-filter:blur(10px);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.overlay.on{opacity:1;pointer-events:all}
+.modal{background:linear-gradient(145deg,rgba(8,8,22,.99),rgba(15,12,30,.99));border:1px solid rgba(255,255,255,.1);padding:0;max-width:580px;width:92%;border-radius:3px;transform:translateY(28px) scale(.97);transition:transform .38s cubic-bezier(.16,1,.3,1);overflow:hidden;position:relative}
+.overlay.on .modal{transform:none}
+.modal-top-bar{height:3px;width:100%}
+.modal-body{padding:2.5rem}
+.modal-close{position:absolute;top:1.25rem;right:1.25rem;background:none;border:1px solid rgba(255,255,255,.12);color:var(--muted);width:30px;height:30px;cursor:none;font-size:.8rem;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.modal-close:hover{color:var(--text);border-color:rgba(255,255,255,.3)}
+.modal-eyebrow{font-family:'Orbitron',monospace;font-size:.58rem;letter-spacing:.22em;color:var(--muted);margin-bottom:.5rem;text-transform:uppercase}
+.modal-title{font-family:'Orbitron',monospace;font-size:1.25rem;font-weight:700;letter-spacing:.03em;margin-bottom:1rem;line-height:1.2}
+.modal-desc{font-size:.88rem;color:rgba(210,210,230,.7);line-height:1.8;font-weight:300;margin-bottom:1.5rem}
+.modal-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.75rem}
+.m-tag{font-size:.65rem;padding:.22rem .65rem;border:1px solid rgba(255,255,255,.1);color:rgba(200,200,220,.6)}
+.modal-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;border-top:1px solid rgba(255,255,255,.07);padding-top:1.5rem}
+.m-stat-label{font-family:'Orbitron',monospace;font-size:.5rem;letter-spacing:.15em;color:var(--muted);margin-bottom:.3rem}
+.m-stat-val{font-size:.85rem;font-weight:400}
+
+/* ── FADE IN ── */
+.fi{opacity:0;transform:translateY(28px);transition:opacity .75s ease,transform .75s ease}
+.fi.v{opacity:1;transform:none}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px}
+
+@media(max-width:760px){
+  .projects-grid,.skills-grid,.edu-grid{grid-template-columns:1fr}
+  .lead-grid{grid-template-columns:1fr}
+  .langs-row{grid-template-columns:repeat(3,1fr)}
+  header{padding:1rem 1.5rem}
+  nav{gap:1.5rem}
+  .section{padding:5rem 1.5rem}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+<canvas id="stars"></canvas>
+
+<header>
+  <a href="#" class="logo">G · IBNETTEHAMY</a>
+  <nav>
+    <a href="#projects">Projects</a>
+    <a href="#leadership">Leadership</a>
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<!-- ═══ SOLAR HERO ═══ -->
+<section id="solar">
+  <div class="hero-title-block">
+    <div class="hero-eyebrow">EST MEKNÈS · AI STUDENT · CLASS OF 2027</div>
+    <div class="hero-name">GHASSANE<br>IBNETTEHAMY</div>
+    <div class="hero-role">Intelligence Artificielle & Embedded Systems</div>
+  </div>
+
+  <div id="solar-inner" style="position:relative;width:100%;height:100%">
+    <!-- Sun -->
+    <div class="sun"><div class="sun-name">CORE</div></div>
+    <!-- dynamic content injected by JS -->
+  </div>
+
+  <div class="hero-hint">↓ SCROLL TO EXPLORE THE UNIVERSE ↓</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ PROJECTS ═══ -->
+<section class="section" id="projects">
+  <div class="s-tag fi">// 01 — MISSIONS</div>
+  <h2 class="s-title fi">Academic Projects</h2>
+  <p class="s-sub fi">Three core projects — each a planet in the solar system above. Click a planet or a card.</p>
+
+  <div class="projects-grid">
+
+    <!-- Project 1 -->
+    <div class="proj-card fi" style="--card-accent-glow:rgba(190,165,140,.12)" data-planet="0">
+      <div class="proj-card-top">
+        <span class="proj-num">PROJECT 001</span>
+        <div class="proj-planet-badge" style="background:radial-gradient(circle at 33% 30%,rgba(255,255,255,.4),#b0a090 50%,#7a6050);--badge-glow:rgba(180,160,140,.4)"></div>
+      </div>
+      <div class="proj-type" style="--badge-color:#c8b4a0">Embedded Systems · 2026</div>
+      <div class="proj-title">Traffic Light Control System</div>
+      <div class="proj-desc">Designed and programmed an automated traffic light management system using Arduino Uno. Implements multi-phase sequencing logic with configurable timing intervals, simulating a real intersection with vehicle priority detection.</div>
+      <div class="proj-tags">
+        <span class="proj-tag hl" style="--badge-color:#c8b4a0;--badge-border:rgba(200,180,160,.3);--badge-bg:rgba(200,180,160,.06)">Arduino Uno</span>
+        <span class="proj-tag hl" style="--badge-color:#c8b4a0;--badge-border:rgba(200,180,160,.3);--badge-bg:rgba(200,180,160,.06)">C / C++</span>
+        <span class="proj-tag">Real-Time Logic</span>
+        <span class="proj-tag">Embedded</span>
+        <span class="proj-tag">EST Meknès</span>
+      </div>
+    </div>
+
+    <!-- Project 2 -->
+    <div class="proj-card fi" style="--card-accent-glow:rgba(230,200,100,.1)" data-planet="1">
+      <div class="proj-card-top">
+        <span class="proj-num">PROJECT 002</span>
+        <div class="proj-planet-badge" style="background:radial-gradient(circle at 33% 30%,rgba(255,255,255,.4),#e8c97a 50%,#a07820);--badge-glow:rgba(230,200,100,.5)"></div>
+      </div>
+      <div class="proj-type" style="--badge-color:#e8c97a">Machine Learning · 2026</div>
+      <div class="proj-title">Predictive Analytics & K-Means Clustering</div>
+      <div class="proj-desc">Developed end-to-end ML pipelines including data preprocessing, feature engineering, and model training. Built a linear regression model for continuous predictions and a K-Means clustering algorithm for unsupervised pattern discovery in datasets.</div>
+      <div class="proj-tags">
+        <span class="proj-tag hl" style="--badge-color:#e8c97a;--badge-border:rgba(232,201,122,.3);--badge-bg:rgba(232,201,122,.06)">Python</span>
+        <span class="proj-tag hl" style="--badge-color:#e8c97a;--badge-border:rgba(232,201,122,.3);--badge-bg:rgba(232,201,122,.06)">Scikit-learn</span>
+        <span class="proj-tag">Pandas</span>
+        <span class="proj-tag">NumPy</span>
+        <span class="proj-tag">K-Means</span>
+        <span class="proj-tag">Regression</span>
+        <span class="proj-tag">Jupyter</span>
+      </div>
+    </div>
+
+    <!-- Project 3 -->
+    <div class="proj-card fi" style="--card-accent-glow:rgba(74,158,255,.1)" data-planet="2">
+      <div class="proj-card-top">
+        <span class="proj-num">PROJECT 003</span>
+        <div class="proj-planet-badge" style="background:radial-gradient(circle at 33% 30%,rgba(255,255,255,.4),#4a9eff 50%,#1050a0);--badge-glow:rgba(74,158,255,.5)"></div>
+      </div>
+      <div class="proj-type" style="--badge-color:#6ab8ff">Web Development · 2026</div>
+      <div class="proj-title">Electronics E-Commerce Platform</div>
+      <div class="proj-desc">Built a full-stack e-commerce website for electronics products using PHP and MySQL. Features include a dynamic product catalog, shopping cart, order management, and an admin panel for inventory control. Styled with responsive HTML/CSS and interactive JavaScript.</div>
+      <div class="proj-tags">
+        <span class="proj-tag hl" style="--badge-color:#6ab8ff;--badge-border:rgba(106,184,255,.3);--badge-bg:rgba(106,184,255,.06)">PHP</span>
+        <span class="proj-tag hl" style="--badge-color:#6ab8ff;--badge-border:rgba(106,184,255,.3);--badge-bg:rgba(106,184,255,.06)">MySQL</span>
+        <span class="proj-tag">HTML / CSS</span>
+        <span class="proj-tag">JavaScript</span>
+        <span class="proj-tag">XAMPP</span>
+        <span class="proj-tag">Admin Panel</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ LEADERSHIP ═══ -->
+<section class="section" id="leadership" style="padding-top:5rem;padding-bottom:5rem">
+  <div class="s-tag fi">// 02 — COMMAND</div>
+  <h2 class="s-title fi">Club Leadership</h2>
+  <p class="s-sub fi">Beyond the classroom — building community and driving innovation at EST Meknès.</p>
+
+  <div class="lead-grid fi">
+    <!-- Badge / Identity -->
+    <div class="lead-badge-col">
+      <div class="lead-crest">CNAI</div>
+      <div>
+        <div class="lead-role">President</div>
+        <div class="lead-org">Club CNAI</div>
+        <div class="lead-period">EST MEKNÈS · 2026 — PRESENT</div>
+      </div>
+      <div style="font-size:.78rem;color:rgba(180,180,200,.6);line-height:1.75;font-weight:300;text-align:left">
+        The CNAI club (Club Numérique, IA & Innovation) unites students passionate about artificial intelligence, programming, and new technologies — organizing workshops, hackathons, and tech talks.
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center">
+        <span class="tl-chip">Leadership</span>
+        <span class="tl-chip">Community</span>
+        <span class="tl-chip">AI & Tech</span>
+        <span class="tl-chip">Mentoring</span>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="lead-timeline">
+      <div class="tl-item">
+        <div class="tl-date">2025<br>Semester 1</div>
+        <div>
+          <div class="tl-content-title">Joined Club CNAI as Active Member</div>
+          <div class="tl-content-desc">Integrated the club in the first semester of DUT IATE. Participated in workshops on Python, machine learning foundations, and Arduino. Contributed to organizing internal coding sessions for new students.</div>
+          <div class="tl-dot-row"><span class="tl-chip">Workshops</span><span class="tl-chip">Networking</span></div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2025–26<br>Year 1</div>
+        <div>
+          <div class="tl-content-title">Core Team — Events & Content</div>
+          <div class="tl-content-desc">Took on increased responsibilities: helped plan a tech symposium, coordinated speaker sessions on AI trends, and mentored first-year students in Python basics and project structuring.</div>
+          <div class="tl-dot-row"><span class="tl-chip">Events</span><span class="tl-chip">Mentoring</span><span class="tl-chip">Coordination</span></div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2026<br>Present</div>
+        <div>
+          <div class="tl-content-title">Elected President of Club CNAI</div>
+          <div class="tl-content-desc">Elected by peers to lead the club. Responsibilities include strategic direction, partnership with faculty, overseeing the organization of hackathons, and representing the club in university events. Currently managing a team of officers and growing club membership.</div>
+          <div class="tl-dot-row"><span class="tl-chip">President</span><span class="tl-chip">Strategy</span><span class="tl-chip">Hackathons</span><span class="tl-chip">Faculty Relations</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ ABOUT / EDUCATION ═══ -->
+<section class="section" id="about">
+  <div class="s-tag fi">// 03 — ORIGINS</div>
+  <h2 class="s-title fi">Education & Background</h2>
+  <p class="s-sub fi">From high school sciences to AI engineering — the trajectory.</p>
+
+  <div class="edu-grid fi">
+    <div class="edu-card">
+      <div class="edu-card-top">
+        <div class="edu-icon" style="background:rgba(108,99,255,.12);border:1px solid rgba(108,99,255,.25);color:#9a94ff">AI</div>
+        <div>
+          <div class="edu-school">EST MEKNÈS</div>
+          <div class="edu-degree">DUT IATE — Spécialité Intelligence Artificielle</div>
+          <div class="edu-period">2025 — 2027</div>
+        </div>
+      </div>
+      <div class="edu-detail">Pursuing a University Technical Diploma in Computer Engineering and Applied Techniques with an AI specialization. Coursework covers machine learning, algorithms, embedded systems, databases, networks, and software engineering.</div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-card-top">
+        <div class="edu-icon" style="background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.2);color:#00d4aa">PC</div>
+        <div>
+          <div class="edu-school">LYCÉE DRISS BENZEKRI</div>
+          <div class="edu-degree">Baccalauréat — Sciences Physiques & Chimiques</div>
+          <div class="edu-period">2023 — 2025 · Mention Bien</div>
+        </div>
+      </div>
+      <div class="edu-detail">Graduated with High Honors (Mention Bien) in Physics & Chemistry. Built a strong analytical foundation in mathematics, physics, and chemistry — the bedrock for engineering studies.</div>
+    </div>
+  </div>
+
+  <!-- Languages -->
+  <div style="margin-top:2.5rem">
+    <div class="s-tag fi" style="margin-bottom:.75rem">LANGUAGES</div>
+    <div class="langs-row fi">
+      <div class="lang-card">
+        <div class="lang-name">ARABIC</div>
+        <div class="lang-lvl">Native</div>
+        <div class="lang-bar"><div class="lang-fill" data-w="100" style="width:0;background:#e8c97a"></div></div>
+      </div>
+      <div class="lang-card">
+        <div class="lang-name">ENGLISH</div>
+        <div class="lang-lvl">Advanced</div>
+        <div class="lang-bar"><div class="lang-fill" data-w="85" style="width:0;background:#4a9eff"></div></div>
+      </div>
+      <div class="lang-card">
+        <div class="lang-name">FRENCH</div>
+        <div class="lang-lvl">Intermediate</div>
+        <div class="lang-bar"><div class="lang-fill" data-w="58" style="width:0;background:#9a94ff"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ SKILLS ═══ -->
+<section class="section" id="skills" style="padding-top:5rem">
+  <div class="s-tag fi">// 04 — ARSENAL</div>
+  <h2 class="s-title fi">Skills & Tools</h2>
+  <p class="s-sub fi">The full tech stack, from microcontrollers to machine learning pipelines.</p>
+  <div class="skills-grid">
+    <div class="sk-card fi"><div class="sk-cat">DATA & AI</div><div class="sk-chips"><span class="sk-chip">Python</span><span class="sk-chip">Pandas</span><span class="sk-chip">NumPy</span><span class="sk-chip">Scikit-learn</span><span class="sk-chip">SQL</span><span class="sk-chip">Jupyter</span><span class="sk-chip">Google Colab</span></div></div>
+    <div class="sk-card fi"><div class="sk-cat">WEB</div><div class="sk-chips"><span class="sk-chip">HTML</span><span class="sk-chip">CSS</span><span class="sk-chip">JavaScript</span><span class="sk-chip">PHP</span></div></div>
+    <div class="sk-card fi"><div class="sk-cat">EMBEDDED</div><div class="sk-chips"><span class="sk-chip">C / C++</span><span class="sk-chip">Arduino Uno</span><span class="sk-chip">ESP32</span><span class="sk-chip">Raspberry Pi</span><span class="sk-chip">Java</span><span class="sk-chip">Bash / Linux</span></div></div>
+    <div class="sk-card fi"><div class="sk-cat">TOOLS</div><div class="sk-chips"><span class="sk-chip">Git</span><span class="sk-chip">GitHub</span><span class="sk-chip">VS Code</span><span class="sk-chip">PyCharm</span><span class="sk-chip">Eclipse</span><span class="sk-chip">Linux</span><span class="sk-chip">XAMPP</span></div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ CONTACT ═══ -->
+<section class="section" id="contact" style="text-align:center;padding-bottom:8rem">
+  <div class="s-tag fi" style="justify-content:center">// 05 — TRANSMISSION</div>
+  <div class="contact-big fi">Let's Connect</div>
+  <p class="contact-sub fi">Meknès, Morocco · Open to collaborations, internships & projects</p>
+  <div class="clinks fi">
+    <a href="mailto:ghibnetthamy@gmail.com" class="clink primary">✉ ghibnetthamy@gmail.com</a>
+    <a href="https://linkedin.com/in/ghassaneibnettehamy" class="clink">in LinkedIn</a>
+    <a href="tel:+212711108347" class="clink">+212 7 11 10 83 47</a>
+  </div>
+  <div style="margin-top:4rem;font-family:'Orbitron',monospace;font-size:.5rem;letter-spacing:.2em;color:rgba(255,255,255,.12)">GHASSANE IBNETTEHAMY · EST MEKNÈS · 2026</div>
+</section>
+
+<!-- ═══ MODAL ═══ -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal">
+    <div class="modal-top-bar" id="mtop"></div>
+    <div class="modal-body">
+      <button class="modal-close" id="mclose">✕</button>
+      <div class="modal-eyebrow" id="meyebrow"></div>
+      <div class="modal-title" id="mtitle"></div>
+      <div class="modal-desc" id="mdesc"></div>
+      <div class="modal-tags" id="mtags"></div>
+      <div class="modal-stats" id="mstats"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CURSOR ──────────────────────────────────────────────
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.transform=`translate(${mx-5}px,${my-5}px)`});
+(function anim(){rx+=(mx-rx-16)*.12;ry+=(my-ry-16)*.12;ring.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(anim)})();
+document.querySelectorAll('a,button,.planet-dot,.sun,.proj-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>ring.classList.add('big'));
+  el.addEventListener('mouseleave',()=>ring.classList.remove('big'));
+});
+
+// ── STARFIELD ────────────────────────────────────────────
+const cv=document.getElementById('stars'),cx2=cv.getContext('2d');
+let ST=[];
+const resize=()=>{
+  cv.width=innerWidth;cv.height=innerHeight;
+  ST=Array.from({length:320},()=>({
+    x:Math.random()*cv.width,
+    y:Math.random()*cv.height,
+    r:Math.random()*1.3+.2,
+    base:Math.random()*0.4+0.55,   // base opacity 0.35–0.90, always visible
+    amp:Math.random()*0.08+0.02,    // tiny shimmer amplitude 0.03–0.15
+    spd:Math.random()*0.0002+0.00008, // very slow: full cycle ~20–60 seconds
+    ph:Math.random()*Math.PI*2
+  }));
+};
+resize();window.addEventListener('resize',resize);
+let lt=0;
+(function drawS(t){
+  if(t-lt>16){
+    cx2.clearRect(0,0,cv.width,cv.height);
+    // nebulae FIRST so stars paint over them
+    [[cv.width*.4,cv.height*.35,300,'rgba(70,30,130,.09)'],[cv.width*.65,cv.height*.5,220,'rgba(15,60,110,.07)'],[cv.width*.25,cv.height*.6,180,'rgba(100,20,60,.06)']].forEach(([nx,ny,nr,nc])=>{
+      const g=cx2.createRadialGradient(nx,ny,5,nx,ny,nr);g.addColorStop(0,nc);g.addColorStop(1,'transparent');cx2.fillStyle=g;cx2.fillRect(0,0,cv.width,cv.height);
+    });
+    // stars AFTER — always bright on top
+    ST.forEach(s=>{
+      const al=s.base+s.amp*Math.sin(t*s.spd+s.ph);
+      cx2.beginPath();cx2.arc(s.x,s.y,s.r,0,Math.PI*2);cx2.fillStyle=`rgba(255,255,255,${al})`;cx2.fill();
+    });
+    lt=t;
+  }
+  requestAnimationFrame(drawS);
+})();
+
+// ── PLANET DATA ──────────────────────────────────────────
+const PLANETS=[
+  {name:'MERCURY',label:'Traffic Light',color:'#b0a090',glow:'rgba(180,160,140,.55)',size:18,orbit:120,speed:.003,phase:.4,
+   type:'Embedded Systems',proj:'Traffic Light Control System',
+   desc:'Automated traffic management system built on Arduino Uno. Implements multi-phase sequencing logic for real-time intersection control with configurable timing intervals and priority detection.',
+   tags:['Arduino Uno','C/C++','Real-Time','Embedded'],stats:[{l:'Platform',v:'Arduino Uno'},{l:'Language',v:'C / C++'},{l:'Year',v:'2026'}]},
+  {name:'VENUS',label:'ML / Data',color:'#e8c97a',glow:'rgba(232,201,122,.55)',size:23,orbit:185,speed:.0019,phase:2.1,
+   type:'Machine Learning',proj:'Predictive Analytics & K-Means',
+   desc:'End-to-end ML pipeline covering data preprocessing, feature engineering, and model training. Linear regression for predictions and K-Means clustering for unsupervised pattern discovery.',
+   tags:['Python','Scikit-learn','Pandas','NumPy','K-Means','Regression'],stats:[{l:'Models',v:'Regression + K-Means'},{l:'Tool',v:'Jupyter / Colab'},{l:'Year',v:'2026'}]},
+  {name:'EARTH',label:'E-Commerce',color:'#4a9eff',glow:'rgba(74,158,255,.55)',size:25,orbit:258,speed:.0013,phase:4.2,
+   type:'Web Development',proj:'Electronics E-Commerce Platform',
+   desc:'Full-stack e-commerce website for electronics using PHP and MySQL. Includes product catalog, shopping cart, order management, and a full admin dashboard for inventory control.',
+   tags:['PHP','MySQL','HTML/CSS','JavaScript','XAMPP'],stats:[{l:'Backend',v:'PHP + MySQL'},{l:'Frontend',v:'HTML / CSS / JS'},{l:'Year',v:'2026'}]},
+  {name:'MARS',label:'Club CNAI',color:'#e05030',glow:'rgba(220,80,50,.5)',size:19,orbit:335,speed:.001,phase:1.0,
+   type:'Leadership',proj:'President — Club CNAI',
+   desc:'Elected president of Club CNAI at EST Meknès. Leads a team organizing hackathons, AI workshops, and tech events. Previously active member and core team coordinator.',
+   tags:['Leadership','AI Club','Events','Mentoring'],stats:[{l:'Role',v:'President'},{l:'Club',v:'CNAI'},{l:'Since',v:'2026'}]},
+  {name:'JUPITER',label:'DUT IATE',color:'#c8a060',glow:'rgba(200,160,90,.5)',size:36,orbit:430,speed:.00068,phase:3.5,
+   type:'Academic',proj:'DUT IATE — AI Specialization',
+   desc:'Pursuing a DUT in Information & Applied Technology Engineering with an Artificial Intelligence specialization at EST Meknès. Covers ML, algorithms, embedded systems, databases, and networks.',
+   tags:['AI Specialization','Algorithms','Databases','Embedded','Networks'],stats:[{l:'Degree',v:'DUT IATE'},{l:'Spec.',v:'Artificial Intelligence'},{l:'End',v:'2027'}]},
+  {name:'SATURN',label:'Bac PC',color:'#d4b870',glow:'rgba(212,184,112,.45)',size:29,orbit:535,speed:.00044,phase:.85,
+   type:'Foundation',proj:'Baccalauréat PC — Mention Bien',
+   desc:'Graduated with High Honors from Lycée Driss Benzekri in Physics & Chemistry. Strong analytical grounding in mathematics, physics, and scientific reasoning.',
+   tags:['Physics & Chemistry','Math','Mention Bien','Sciences'],stats:[{l:'Mention',v:'Bien (High Honors)'},{l:'School',v:'Driss Benzekri'},{l:'Year',v:'2025'}]},
+];
+
+// ── BUILD SOLAR SYSTEM ───────────────────────────────────
+const solarInner=document.getElementById('solar-inner');
+
+PLANETS.forEach((p,i)=>{
+  // orbit ring
+  const orb=document.createElement('div');
+  orb.className='orbit-ring';
+  orb.style.width=orb.style.height=`${p.orbit*2}px`;
+  solarInner.appendChild(orb);
+
+  // pivot
+  const piv=document.createElement('div');
+  piv.className='planet-pivot';
+  piv.style.cssText='position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0';
+  solarInner.appendChild(piv);
+
+  // dot
+  const dot=document.createElement('div');
+  dot.className='planet-dot';
+  dot.style.cssText=`width:${p.size}px;height:${p.size}px;background:radial-gradient(circle at 33% 30%,rgba(255,255,255,.38),${p.color} 50%,${darken(p.color,40)});box-shadow:0 0 ${p.size+4}px 3px ${p.glow};left:${p.orbit}px;top:0`;
+  dot.title=p.proj;
+  dot.innerHTML=`<div class="plabel" style="top:${p.size/2+5}px">${p.name}</div>`;
+  dot.addEventListener('click',()=>openModal(p));
+  piv.appendChild(dot);
+
+  p._piv=piv;
+  p._angle=p.phase;
+});
+
+function darken(hex,amt){
+  let n=parseInt(hex.slice(1),16);
+  return '#'+[n>>16,n>>8&255,n&255].map(v=>Math.max(0,v-amt).toString(16).padStart(2,'0')).join('');
+}
+
+// orbit labels counter-rotate
+let prevT=0;
+(function animP(t){
+  const dt=Math.min(t-prevT,50); prevT=t;
+  PLANETS.forEach(p=>{
+    p._angle+=p.speed*(dt/16);
+    const x=Math.cos(p._angle)*p.orbit,y=Math.sin(p._angle)*p.orbit;
+    p._piv.style.transform=`translate(${x}px,${y}px)`;
+    const lbl=p._piv.querySelector('.plabel');
+    if(lbl) lbl.style.transform=`translateX(-50%) rotate(${-p._angle}rad)`;
+  });
+  requestAnimationFrame(animP);
+})();
+
+// ── MODAL ────────────────────────────────────────────────
+function openModal(p){
+  document.getElementById('mtop').style.background=`linear-gradient(90deg,${p.color},transparent)`;
+  document.getElementById('meyebrow').textContent=p.type;
+  document.getElementById('mtitle').textContent=p.proj;
+  document.getElementById('mdesc').textContent=p.desc;
+  const t=document.getElementById('mtags');t.innerHTML='';
+  p.tags.forEach(tg=>{const s=document.createElement('span');s.className='m-tag';s.textContent=tg;t.appendChild(s)});
+  const st=document.getElementById('mstats');st.innerHTML='';
+  p.stats.forEach(s=>st.innerHTML+=`<div><div class="m-stat-label">${s.l}</div><div class="m-stat-val">${s.v}</div></div>`);
+  document.getElementById('overlay').classList.add('on');
+}
+const closeModal=()=>document.getElementById('overlay').classList.remove('on');
+document.getElementById('mclose').addEventListener('click',closeModal);
+document.getElementById('overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+// project cards open modal too
+document.querySelectorAll('.proj-card[data-planet]').forEach(card=>{
+  card.addEventListener('click',()=>openModal(PLANETS[+card.dataset.planet]));
+});
+
+// ── SCROLL ANIMATIONS ────────────────────────────────────
+const io=new IntersectionObserver(es=>{es.forEach(e=>{
+  if(e.isIntersecting){
+    e.target.classList.add('v');
+    // animate language bars
+    e.target.querySelectorAll('.lang-fill[data-w]').forEach(b=>{setTimeout(()=>{b.style.width=b.dataset.w+'%'},200)});
+  }
+})},{threshold:.12});
+document.querySelectorAll('.fi').forEach(el=>io.observe(el));
+
+// hero parallax
+window.addEventListener('scroll',()=>{
+  const y=scrollY;
+  const htb=document.querySelector('.hero-title-block');
+  if(htb){htb.style.transform=`translate(-50%, calc(-260px + ${y*.38}px))`;htb.style.opacity=`${1-y/380}`}
+});
+</script>
+</body>
+</html>
